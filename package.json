@@ -1,0 +1,47 @@
+{
+  "private": true,
+  "name": "glassbox-web",
+  "scripts": {
+    "dev": "next dev --webpack",
+    "build": "next build --webpack",
+    "lint": "eslint app components lib",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.mjs",
+    "postbuild": "node scripts/secure-export.mjs",
+    "audit:dependencies": "npm audit --audit-level=low",
+    "test:export": "node scripts/verify-export.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
+    "@mdx-js/mdx": "^3.1.1",
+    "@xyflow/react": "^13.1.0",
+    "katex": "^0.19.1",
+    "lucide-react": "^1.91.0",
+    "motion": "^15.0.2",
+    "next": "^16.5.1",
+    "prism-react-renderer": "^2.4.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rehype-katex": "^7.0.1",
+    "rehype-slug": "^6.0.0",
+    "remark-math": "^6.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/katex": "^0.16.8",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "katex": "$katex"
+  },
+  "type": "module"
+}

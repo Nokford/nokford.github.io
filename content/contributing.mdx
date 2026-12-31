@@ -1,0 +1,26 @@
+Start with a small, reproducible calculation. Include the input, expected result and observed result when describing a bug.
+
+## Run the tests
+
+From the Glassbox source directory, run the standard library test runner.
+
+```bash
+python -m unittest discover -v
+```
+
+The PyTorch comparison tests are optional and skip without PyTorch. The page probes require Chrome or Chromium and skip if the executable is missing. Check the skip count. A browser startup failure can look like a page test failure.
+
+## Find the right module
+
+- `glassbox/engine.py` and `tests/test_engine.py` cover local slopes, shared values and repeated passes.
+- `glassbox/nn.py` and `glassbox/optim.py` define network layers, losses and updates.
+- `glassbox/doctor.py` and `tests/test_doctor.py` cover diagnostic thresholds.
+- `glassbox/trace.py`, `glassbox/viewer.html` and `tests/page_probe.js` connect recordings to the interactive page.
+
+## Check a derivative
+
+For a smooth function, compare backward gradients with a centered difference as in `tests/test_engine.py`. Avoid points where the mathematical derivative is undefined. Test repeated use of the same input and an edge case.
+
+## Share your changes
+
+Describe which version you tested and include a focused regression test. The source is under the MIT licence. Report a bug or propose a change in the [issue tracker](https://github.com/Nokford/glassbox/issues) of the [repository](https://github.com/Nokford/glassbox).

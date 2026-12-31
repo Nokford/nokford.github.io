@@ -1,0 +1,36 @@
+`Doctor` checks a model during training and reports conditions worth investigating. The thresholds are heuristics for small networks.
+
+## Inspect a step
+
+```python
+from glassbox import Doctor, MLP, SGD, mse
+
+model = MLP([1, 3, 1])
+opt = SGD(model.parameters(), lr=0.1)
+doctor = Doctor(model, opt.lr)
+xs = [[0], [1]]
+for step in range(10):
+    opt.zero_grad()
+    loss = mse([model(x) for x in xs], [0, 1])
+    loss.backward()
+    findings = doctor.check(step, loss.data, inputs=xs)
+    for item in findings:
+        print(item["where"], item["message"])
+    opt.step()
+```
+
+Check after differentiation and before the update so gradients correspond to the reported loss. Supply inputs to include checks for stuck hidden units.
+
+## Interpret warnings
+
+- Non-finite loss, parameters or gradients trigger an instability finding, and nothing else is checked. Its `where` is the first layer with such a number, or empty when only the loss has one.
+- A loss over 1.5 times the previous positive minimum triggers a rising-loss warning.
+- The largest layer gradient norm is compared with the first check. A ratio above 100 can trigger an exploding-gradient warning. Its `where` is the layer with the largest gradients.
+- A layer below one thousandth of the largest gradient norm can trigger a vanishing-gradient warning.
+- A step that changes a layer by more than a tenth of its size triggers a steps-too-large warning. It is not reported at the first check.
+- Steps that change every layer by less than 0.005% of its size, while the loss has not halved, trigger a steps-too-small warning.
+- With inputs, a relu unit that answers 0 for every input is reported as a dead neuron, and a tanh unit that answers beyond 0.99 or -0.99 for every input as a saturated neuron.
+
+## Keep the evidence
+
+Each call returns fresh findings with `step`, `kind`, `where` and `message`. Pass that list as `findings` to `rec.record`. The cumulative history lives in `doctor.findings`, and `doctor.summary()` gives each problem once, with the first and last step it was found at and how many checks found it. Create a new Doctor when starting another run.

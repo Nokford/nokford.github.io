@@ -1,0 +1,41 @@
+The following ten names are exported in `glassbox/__init__.py`. Import them directly from `glassbox`.
+
+## Value
+
+`Value(data, parents=(), local=(), op="", label="")` creates a scalar. Normally supply only a number and optional label. Read `data`, `grad`, `parents`, `local`, `op` and `label` directly.
+
+- `tanh()`, `relu()`, `exp()` and `log()` return new values.
+- `graph()` returns a parent-first list of values, ending with the result.
+- `backward()` seeds a unit derivative and writes gradients in place. It returns None.
+
+## Networks and loss
+
+- `MLP(sizes, activation="tanh", seed=0)` constructs a network. `model(xs)` returns one scalar or a list. `parameters()` returns a flat list of trainable values. `state()` returns numbers, and `load_state(state)` restores them.
+- `mse(predictions, targets)` averages squared residuals. The sequences must be nonempty and equally long.
+- `softmax(scores)` returns a list of Python probabilities for a nonempty sequence of scores.
+- `cross_entropy(scores, target)` returns a scalar loss for a class index between zero and the number of scores minus one.
+
+## Training
+
+- `SGD(parameters, lr)` stores a reusable parameter collection and learning rate. `zero_grad()` clears its gradients. `step()` changes the data using the current gradients.
+- `Doctor(model, lr)` tracks diagnostics. `check(step, loss, inputs=None)` takes the loss, as a number or as its `Value`, and returns the findings for this check. `summary()` returns each problem once, as a dictionary of `kind`, `where`, `first`, `last`, `times` and `message`.
+
+## Snapshots and grids
+
+- `snapshot(root)` returns a structure dictionary and a numeric dictionary. See [Computational graphs](/docs/graphs).
+- `surface(model, extent, n=21)` returns a nested list of predictions. The grid needs at least two points per side.
+
+## Recorder
+
+```python
+Recorder(title="glassbox", points=None, extent=None,
+         examples=None, name="main")
+
+rec.record(step, loss, graph=None, surface=None,
+           accuracy=None, probabilities=None,
+           saliency=None, neurons=None, findings=None)
+```
+
+Use `points` for triples of x, y and target; they need `extent`. Image `examples` are pairs of flattened square pixels and a target. Supply one probability vector per image every frame. Accuracy is a fraction. Saliency holds per-pixel gradients for each image, and neurons holds pixel weights for each hidden unit.
+
+`rec.branch(name, at_step)` returns a child recorder. `rec.save_html(path)` writes the recording and its branches into one file. See [Recording and replay](/docs/recording).

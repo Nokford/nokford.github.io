@@ -1,0 +1,25 @@
+(glassbox_headers) {
+	header {
+		Content-Security-Policy "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests"
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		-Server
+	}
+}
+
+# Set SITE_DOMAIN to the public hostname. Caddy manages TLS and redirects HTTP.
+{$SITE_DOMAIN} {
+	root * {$SITE_ROOT:./out}
+	encode zstd gzip
+	import glassbox_headers
+	file_server
+	handle_errors {
+		import glassbox_headers
+		@missing expression {http.error.status_code} == 404
+		rewrite @missing /404.html
+		file_server
+	}
+}

@@ -1,0 +1,41 @@
+Trace an expression, inspect its partial derivatives, then train a network. Run the snippets with Glassbox installed or from its source directory.
+
+## Calculate a result
+
+This calculation comes from `test_values` in `tests/test_engine.py`.
+
+```python
+from glassbox import Value
+
+a, b = Value(2.0), Value(-3.0)
+out = a * b + 1
+print(out.data)  # -5.0
+```
+
+## Differentiate it
+
+Continue in the same interpreter. The gradient of the product with respect to each input equals the other input. The added constant does not change those slopes.
+
+```python
+out.backward()
+print(a.grad, b.grad)  # -3.0 2.0
+print([v.data for v in out.graph()])
+# [2.0, -3.0, -6.0, 1.0, -5.0]
+```
+
+## Train on two moons
+
+The following lines from `examples/moons.py` define the network and optimizer.
+
+```python
+model = MLP([2, 4, 1], seed=0)
+opt = SGD(model.parameters(), lr=0.2)
+```
+
+Run the complete example with its imports and data generation from the framework root.
+
+```bash
+python -m examples.moons
+```
+
+It trains on 60 points for 800 updates. Each recorded frame pairs the full training loss with a graph for one point. Open `out/moons.html` and compare the decision surface at step zero and the last step. The reported accuracy measures training points only.

@@ -1,0 +1,32 @@
+Glassbox ships one optimizer, `SGD`. You choose the examples in a step and the learning rate. The optimizer updates each supplied parameter in place.
+
+## Update rule
+
+$$
+\theta \leftarrow \theta-\eta\,\nabla_\theta L
+$$
+
+The learning rate $\eta$ controls how far the parameters move. A smaller rate can help if training repeatedly overshoots a minimum.
+
+## A complete training loop
+
+```python
+from glassbox import MLP, SGD, mse
+
+model = MLP([1, 1], seed=0)
+opt = SGD(model.parameters(), lr=0.1)
+xs = [[-1.0], [0.0], [1.0]]
+ys = [-1.0, 0.0, 1.0]
+
+for step in range(50):
+    loss = mse([model(x) for x in xs], ys)
+    opt.zero_grad()
+    loss.backward()
+    opt.step()
+
+print(mse([model(x) for x in xs], ys).data)
+```
+
+## Avoid stale gradients
+
+Pass an iterable such as `model.parameters()`. SGD collects its parameters once so it can reuse them for each step. Do one fresh forward pass for each update. Inspect gradients after backward and before changing parameters.

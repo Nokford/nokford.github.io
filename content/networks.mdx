@@ -1,0 +1,37 @@
+An `MLP` connects fully connected layers. Widths include the input and output sizes, so `[2, 4, 1]` means two inputs, four hidden units and one output.
+
+## From neuron to layer
+
+$$
+h_j=\tanh\left(\sum_i w_{ji}x_i+b_j\right)
+$$
+
+Hidden activations can be `"tanh"`, `"relu"` or `"linear"`. The output layer is always linear. A local seeded random generator initializes weights uniformly between minus and plus the inverse square root of the input width. Biases start at zero.
+
+```python
+from glassbox import MLP
+
+model = MLP([2, 4, 1], seed=0)
+print(len(model.parameters()))  # 17
+print(model([0.2, 0.8]).data)
+```
+
+## Choose a loss
+
+A single output is a `Value`. Multiple outputs form a list of scores. Use `mse` on aligned scalar prediction and target sequences. For classification pass the raw scores and a zero-based integer label to `cross_entropy`.
+
+```python
+from glassbox import MLP, cross_entropy, softmax
+
+net = MLP([2, 4, 3], activation="relu")
+scores = net([0.4, 0.2])
+loss = cross_entropy(scores, 1)
+loss.backward()
+print(softmax(scores))
+```
+
+`softmax` returns plain probabilities for display. It cannot carry gradients. Cross-entropy shifts scores by the maximum before exponentiation and keeps the calculation inside the graph.
+
+## Save parameters
+
+`model.state()` returns a flat list of parameter numbers. Restore with `model.load_state(saved)` on the same architecture. The method checks the parameter count and that each entry is a number. Treat the ordering as part of your checkpoint format.

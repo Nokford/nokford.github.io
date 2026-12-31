@@ -1,0 +1,43 @@
+Reverse-mode differentiation computes the sensitivity of one scalar result to all its ancestors in one backward traversal.
+
+## Multiply along a path
+
+Let $u=ab$ and $L=\tanh(u)$. The multiplication stores local slopes $(b,a)$. The activation stores $1-L^2$.
+
+$$
+\frac{\partial L}{\partial a} = (1-L^2)b
+$$
+
+```python
+from glassbox import Value
+
+a, b = Value(0.5), Value(2)
+loss = (a * b).tanh()
+loss.backward()
+print(a.grad, (1 - loss.data ** 2) * b.data)
+```
+
+## Add across paths
+
+A shared input receives one contribution per use. For $L=x^2+x$, both multiplication edges contribute $x$ and the direct edge contributes one.
+
+$$
+\frac{dL}{dx}=x+x+1
+$$
+
+## Repeat a pass
+
+`backward()` clears gradients on computed nodes before seeding the output. Leaves accumulate gradients across calls. Reset an input manually or use `SGD.zero_grad()` for managed parameters.
+
+```python
+from glassbox import Value
+
+x = Value(3)
+loss = x * x + x
+loss.backward()
+loss.backward()
+print(x.grad)  # 14.0
+x.grad = 0.0
+```
+
+Rebuild the forward calculation after updating weights. Existing nodes store the values and slopes from when they were created.

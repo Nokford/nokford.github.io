@@ -1,0 +1,198 @@
+.manual {
+  display: grid;
+  grid-template-columns: 215px minmax(0, 1fr) 175px;
+  gap: 5%;
+  padding: 54px 0 100px;
+}
+.manual.architecture {
+  grid-template-columns: minmax(0, 1fr) 175px;
+}
+.manual aside {
+  position: sticky;
+  align-self: start;
+  top: 110px;
+  max-height: calc(100dvh - 122px);
+  overflow: auto;
+  font-size: 14px;
+  color: var(--muted);
+  scrollbar-width: thin;
+}
+.manual aside strong {
+  display: block;
+  color: #eeedf3;
+  font-weight: 550;
+  margin-bottom: 8px;
+}
+.side strong {
+  margin: 23px 10px 0;
+}
+.side > div > div:first-child strong {
+  margin-top: 0;
+}
+.manual aside a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+.side [aria-current="page"] {
+  background: #211c2c;
+}
+.manual .toc a {
+  padding-left: 0;
+  font-size: 13px;
+}
+article {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 1.75;
+  color: #c3c1cd;
+  overflow-wrap: anywhere;
+}
+article h1,
+article h2,
+article h3 {
+  color: var(--ink);
+}
+article h1 {
+  font-size: clamp(38px, 4vw, 54px);
+  margin: 14px 0 18px;
+}
+article > p:first-of-type {
+  font-size: 19px;
+  color: #b1aebe;
+}
+article > h2 {
+  font-size: 27px;
+  margin: 48px 0 18px;
+  letter-spacing: -0.03em;
+}
+article > p,
+article > ul,
+article > ol,
+article > .code,
+article > .panel {
+  margin: 20px 0;
+}
+article > p,
+article > ul,
+article > ol {
+  max-width: 76ch;
+}
+article li {
+  margin: 9px 0;
+}
+article ul {
+  list-style: disc;
+  padding-left: 22px;
+}
+article strong {
+  color: white;
+  font-weight: 550;
+}
+article a {
+  color: var(--lav);
+}
+article code {
+  font-size: 0.87em;
+  padding: 1px 5px;
+  background: #1a1920;
+  border-radius: 4px;
+  color: #dfd3ff;
+}
+article .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 15px 0;
+  color: #d4c6ff;
+  background: #121118;
+}
+article .katex {
+  font-size: 1.13em;
+}
+article .code pre {
+  line-height: 1.7;
+  padding: 28px 20px;
+}
+article .code .copy {
+  top: 3px;
+  right: 4px;
+}
+.pager {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  margin-top: 45px;
+  padding-top: 23px;
+  gap: 10px;
+  font-size: 14px;
+}
+.pager span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pager a:last-child:not(:first-child) {
+  text-align: right;
+}
+.architecture .split {
+  grid-template-columns: 42% 58%;
+}
+@media (max-width: 1100px) {
+  .manual,
+  .manual.architecture {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .manual.architecture {
+    display: block;
+  }
+  .toc {
+    display: none;
+  }
+  .side .mobile {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .manual {
+    display: block;
+    padding-top: 0;
+  }
+  .manual.architecture {
+    padding-top: 40px;
+  }
+  .manual .side {
+    background: var(--bg);
+    z-index: 10;
+    top: 64px;
+    margin-bottom: 34px;
+    border-bottom: 1px solid var(--line);
+  }
+  .side .mobile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 0;
+    width: 100%;
+  }
+  .side > div:not(.expanded) {
+    display: none;
+  }
+  .expanded {
+    padding: 15px 0;
+  }
+  .manual article {
+    font-size: 15px;
+  }
+  article > h2 {
+    scroll-margin-top: 34px;
+  }
+  article .code pre {
+    font-size: 12px;
+    padding: 29px 13px;
+  }
+}
+
+article :is(p, li) a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

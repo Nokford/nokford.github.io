@@ -1,0 +1,37 @@
+Use Python 3.9 or later and a local copy of the Glassbox source. The framework needs no third-party packages at runtime.
+
+## Get the source
+
+```bash
+git clone https://github.com/Nokford/glassbox.git
+cd glassbox
+```
+
+## From the source directory
+
+Open a terminal in the folder containing `pyproject.toml` and the `glassbox` directory. The website is a separate project. Use the same Python interpreter for installation and examples.
+
+```bash
+python --version
+python -m pip install .
+```
+
+The build backend is setuptools (61 or newer). Pip may need network access for the build environment.
+
+## Verify the import
+
+```bash
+python -c "from glassbox import Value; print(Value(2).data)"
+```
+
+Expect `2.0`. On Windows, use `py` if `python` is unavailable. On macOS or Linux, the command may be `python3`.
+
+## Run without installing
+
+From the same source directory, Python can import the local package. This also makes the example modules available. They are outside the installed package.
+
+```bash
+python -m examples.moons
+```
+
+Open `out/moons.html` in a browser. The viewer uses UTF-8 on all platforms. For testing dependencies, see [Contributing](/docs/contributing).

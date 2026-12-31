@@ -1,0 +1,33 @@
+The engine works one scalar at a time. A Python list of values represents a vector in the network code. There is no separate tensor type.
+
+## Read the fields
+
+```python
+from glassbox import Value
+
+x = Value(4, label="distance")
+z = x ** 2
+print(z.data, z.local)  # 16.0 (8.0,)
+print(z.parents[0] is x)  # True
+```
+
+- `data` holds a float. `grad` starts at zero.
+- `parents` stores inputs in operand order. `local` stores the matching partial derivatives.
+- `op` identifies the operation. `label` gives a value a readable name in a recording.
+
+## Build expressions
+
+Add, subtract, multiply, divide and negate values using Python operators. Plain numbers on either side become leaves. Powers accept a plain integer or float exponent. A differentiable exponent is unsupported.
+
+```python
+from glassbox import Value
+
+x = Value(0.7)
+result = (2 * x + 1).tanh()
+result.backward()
+print(result.data, x.grad)
+```
+
+## Respect the domain
+
+Use `log()` on positive numbers and avoid division by zero. A negative base with a fractional power raises `ValueError`. At zero, `relu()` uses slope zero. The square root at zero has an infinite slope, so a valid forward value can still produce a non-finite gradient.

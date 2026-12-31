@@ -1,0 +1,26 @@
+Glassbox is a small Python framework for watching a network learn. You can trace a prediction back to its inputs, inspect a gradient and save the training history as a standalone HTML file.
+
+## Start with one number
+
+A `Value` holds a floating-point number and remembers how it was made. Try a calculation on paper first. If three changes to four, how much does its square change? The derivative tells you the instantaneous rate at three.
+
+```python
+from glassbox import Value
+
+x = Value(3, label="x")
+y = x * x
+y.backward()
+print(y.data, x.grad)  # 9.0 6.0
+```
+
+Both inputs of the multiplication point to the same object. Each contributes three to its gradient. Explore this in the [playground](/playground) by entering `a * a` with a set to 3 and selecting Backward.
+
+## Move up to a network
+
+- [Build an MLP](/docs/networks) from layers of scalar operations.
+- [Take an SGD step](/docs/optimizers) with gradients from a loss.
+- [Check training](/docs/diagnostics) with Doctor and [record a timeline](/docs/recording) with Recorder.
+
+## Scope
+
+Version 0.1.0 uses Python floats and lists. Its small graphs work well for studying derivatives and toy networks. It has no tensor, GPU, convolution or distributed training API. For implementation details, see [Architecture](/architecture).

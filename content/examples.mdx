@@ -1,0 +1,25 @@
+Run the examples from the framework source directory. Each writes an HTML viewer to `out/`. Save a copy first if you need to keep an earlier run.
+
+## Two moons
+
+```bash
+python -m examples.moons
+```
+
+Open `out/moons.html`, or see [the page it writes](/recordings/moons.html). The example trains a 2 → 4 → 1 network on interleaved half-circles. Compare the surface with the plotted labels. Follow one point through its graph and watch the local slopes change. The console and final frame report the loss after the last update.
+
+## Time travel
+
+```bash
+python -m examples.timetravel
+```
+
+Open `out/timetravel.html`, or see [the page it writes](/recordings/timetravel.html). A run with learning rate 0.5 saves its parameter states. The script locates the first rising-loss warning and goes back two recording intervals. It resumes at rates 0.1 and 1.0. Compare the losses after the fork to see how the rate changes the trajectory.
+
+## Handwritten digits
+
+```bash
+python -m examples.digits
+```
+
+The script reads `examples/data/digits.csv`, scales 64 pixel inputs to the unit interval and trains a 64 → 16 → 10 classifier on 1,200 images. In `out/digits.html`, or in [the page it writes](/recordings/digits.html), inspect changes in class probabilities and input gradients on held-out images. Each gradient describes a local sensitivity to one pixel.

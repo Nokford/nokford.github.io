@@ -1,0 +1,25 @@
+Every operation creates a node with references to its inputs. Edges in a saved snapshot point from parent to result.
+
+## Traverse a graph
+
+```python
+from glassbox import Value, snapshot
+
+x = Value(2, label="x")
+y = x * x
+y.backward()
+structure, numbers = snapshot(y)
+print(structure["edges"])  # [[0, 1], [0, 1]]
+print(numbers["local"])    # [2.0, 2.0]
+print(numbers["grad"])     # [4.0, 1.0]
+```
+
+`y.graph()` returns each object once in parent-first order. The two edges remain distinct because each operand contributes a derivative.
+
+## Separate shape from numbers
+
+`snapshot` returns a pair of dictionaries. The first holds `ops`, `labels` and `edges`. The second holds `data`, `grad` and `local`. Node arrays follow traversal order. Local slopes follow edge order. Numeric snapshot values are rounded to six significant digits.
+
+## Choose a recording
+
+A graph of every sample in a batch can be difficult to read. The time-travel example records one example after its backward pass, takes a snapshot, clears gradients, then differentiates the full loss for the update. Keep labels and graph shape fixed across frames.

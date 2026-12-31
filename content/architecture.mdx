@@ -1,0 +1,66 @@
+Glassbox builds a graph as ordinary Python expressions run. Its core unit is one floating-point result with enough information to send a gradient back to its inputs.
+
+## Scalar operations
+
+In `glassbox/engine.py`, each `Value` stores its numeric data, gradient, ordered parents, local slopes, operation name and label. Multiplication illustrates the contract.
+
+```python
+def __mul__(self, other):
+    other = _value(other)
+    return Value(self.data * other.data, (self, other),
+                 (other.data, self.data), "*")
+```
+
+The helper wraps a plain number in a leaf. For $c=ab$, the derivative with respect to the first operand is $b$. The derivative with respect to the second is $a$. Both are captured at forward time. Updating a parameter later leaves this stored calculation unchanged.
+
+## From expression to graph
+
+In the example from `tests/test_engine.py`, the multiplication creates a result of −6. Addition creates a new leaf for 1 and a final result of −5. Switch to Backward and select either input. The diagram runs a TypeScript reconstruction of the expression.
+
+<Graph compact />
+
+## Reverse traversal
+
+`Value.graph()` in `engine.py` uses an explicit stack and a visited set. Each node is pushed back with a completion flag before its parents are explored. When popped as complete, it follows all its dependencies in the list. This avoids Python recursion limits on deep chains.
+
+`Value.backward()` clears computed gradients, seeds the output with one and visits nodes in reverse order. For an edge from parent $p$ to result $v$, the update is
+
+$$
+\bar p \mathrel{+}= \bar v \frac{\partial v}{\partial p},
+\qquad \bar v=\frac{\partial L}{\partial v}.
+$$
+
+```python
+for v in reversed(order):
+    for parent, slope in zip(v.parents, v.local):
+        parent.grad += slope * v.grad
+```
+
+A shared object appears once in the traversal. Its edges still appear once per use. For $y=x \times x$ at $x=3$, both edges add three before the input is processed. The resulting gradient is six. With $V$ nodes and $E$ operand edges, traversal takes $O(V+E)$ time.
+
+## A training step
+
+`Neuron.__call__` in `nn.py` forms a weighted sum and adds a bias. Layers collect neurons, and `MLP` composes layers with a linear output. The loss is another scalar in the same graph.
+
+```python
+opt.zero_grad()                       # clear parameter leaves
+loss = mse([model(x) for x in xs], ys)
+loss.backward()                       # fill gradients
+flags = doctor.check(step, loss.data, inputs=xs)
+rec.record(step, loss.data, findings=flags)
+opt.step()                            # change parameter data
+```
+
+`SGD.step` in `optim.py` reads the gradients and subtracts the scaled updates. `Doctor.check` in `doctor.py` observes gradient norms and loss before this mutation. The next forward pass constructs fresh intermediate nodes.
+
+## Recording boundaries
+
+`snapshot` in `trace.py` assigns indices using the graph order and extracts parallel arrays. The structural dictionary can be shared across recorded frames. The numeric dictionary captures data, gradients and slopes. Record a snapshot before another backward pass changes leaf gradients.
+
+`Recorder.save_html` serializes the timelines, replaces non-finite numbers with JSON nulls and inserts the payload into `viewer.html`. A branch only represents a timeline. The caller must restore weights with `MLP.load_state` and run the alternative updates.
+
+## Trade-offs
+
+One Python object per scalar makes each derivative inspectable. A large batch also allocates a graph for every sample contributing to the loss. `examples/timetravel.py` saves a graph for one sample, then computes the full loss separately. This keeps the recording smaller, though training still incurs the batch graph cost.
+
+The engine stores numeric first derivatives. It offers no differentiable gradient graph, tensor broadcasting or accelerator backend. Recorded values are rounded, so use `model.state()` for resuming training and snapshots for inspection.

@@ -1,0 +1,47 @@
+A `Recorder` collects selected training steps. Its HTML export embeds the graph data and viewer, so the resulting file can be opened locally.
+
+## Record a graph
+
+```python
+from glassbox import Recorder, Value
+
+rec = Recorder("A changing input")
+for step in range(5):
+    x = Value(step / 4, label="x")
+    loss = (x - 1) ** 2
+    loss.backward()
+    rec.record(step, loss.data, graph=loss)
+rec.save_html("squares.html")
+```
+
+Call `backward()` before recording gradients. You can also pass a saved `snapshot(loss)` pair. Keep the same operations, labels and edges throughout a run. Every frame must include the same set of graph, surface, probability, saliency and neuron fields.
+
+## Draw a surface
+
+For a two-input, single-output network, `surface(model, extent, n=21)` samples the prediction on a square grid. The extent is a tuple of minimum x, maximum x, minimum y and maximum y. Rows follow increasing y. Pass the same extent to the recorder.
+
+## Branch a timeline
+
+A branch shares history through the fork step. Restore parameters yourself before resuming training. The example below records two possible updates from the same state.
+
+```python
+from glassbox import MLP, Recorder, SGD, mse
+
+model = MLP([1, 1])
+saved = model.state()
+rec = Recorder("Two rates")
+def loss():
+    return mse([model([1])], [1])
+
+rec.record(0, loss().data)
+for run, rate in [(rec, 0.1), (rec.branch("slower", 0), 0.01)]:
+    model.load_state(saved)
+    opt = SGD(model.parameters(), lr=rate)
+    opt.zero_grad()
+    loss().backward()
+    opt.step()
+    run.record(1, loss().data)
+rec.save_html("rates.html")
+```
+
+A main recording supports up to three branches. Branches cannot fork again. Each new step must be strictly after the fork, and every step in a timeline after the one before it.
