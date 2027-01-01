@@ -33,7 +33,7 @@ export default async function Manual({ slug }: { slug: string }) {
       {!arch && <Sidebar slug={slug} />}
       <article>
         <div className="eyebrow">
-          {arch ? "Design notes" : pages[i][2]} / v0.1.0
+          {arch ? "Design notes" : pages[i][2]} / v0.2.0
         </div>
         <h1>{arch ? "Architecture" : pages[i][1]}</h1>
         <Content

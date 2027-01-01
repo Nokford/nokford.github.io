@@ -27,8 +27,9 @@ Check after differentiation and before the update so gradients correspond to the
 - A loss over 1.5 times the previous positive minimum triggers a rising-loss warning.
 - The largest layer gradient norm is compared with the first check. A ratio above 100 can trigger an exploding-gradient warning. Its `where` is the layer with the largest gradients.
 - A layer below one thousandth of the largest gradient norm can trigger a vanishing-gradient warning.
-- A step that changes a layer by more than a tenth of its size triggers a steps-too-large warning. It is not reported at the first check.
+- A step that changes a layer by more than a tenth of its size, when the loss has gone up since the last check, triggers a steps-too-large warning. It is not reported at the first check.
 - Steps that change every layer by less than 0.005% of its size, while the loss has not halved, trigger a steps-too-small warning.
+- A loss that has fallen by less than 2% over 50 checks, and has not halved, triggers a loss-stalled warning.
 - With inputs, a relu unit that answers 0 for every input is reported as a dead neuron, and a tanh unit that answers beyond 0.99 or -0.99 for every input as a saturated neuron.
 
 ## Keep the evidence

@@ -41,7 +41,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <footer>
           <div className="wrap flex items-center flex-wrap gap-6">
             <Brand />
-            <span className="mono mr-auto">v0.1.0</span>
+            <span className="mono mr-auto">v0.2.0</span>
             <Link href={docs}>Docs</Link>
             <Link href="/playground">Playground</Link>
             <a href={github} target="_blank" rel="noopener noreferrer">

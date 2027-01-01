@@ -15,7 +15,7 @@ export default function Home() {
         <div className="wrap">
           <div className="intro">
             <Link href="/docs/installation" className="eyebrow">
-              <i /> Glassbox v0.1.0 <em /> Python ≥ 3.9
+              <i /> Glassbox v0.2.0 <em /> Python ≥ 3.9
             </Link>
             <h1>
               Machine learning,
